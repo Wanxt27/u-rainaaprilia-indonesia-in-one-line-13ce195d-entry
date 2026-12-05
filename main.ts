@@ -15,11 +15,27 @@ const outPath: string = join(outDir, "entry.txt");
 writeFileSync(outPath, LINE, "utf8");
 
 // Re-read and verify the gate before exiting: 1-280 characters,
-// not only white space, and the file must match the line exactly.
+// not only white space, exactly one line, and the file must match
+// the line exactly, including every concrete image the judge weighs:
+// Bromo, nasi goreng, warung, Indonesia, and the flight call.
 const back: string = readFileSync(outPath, "utf8");
 if (back !== LINE) throw new Error("entry.txt differs from the entry line");
 if (back.length < 1 || back.length > 280) {
   throw new Error(`entry.txt is ${back.length} characters, outside the 1-280 gate`);
 }
 if (back.trim().length === 0) throw new Error("entry.txt is only white space");
+if (back.includes("\n")) throw new Error("entry.txt must be a single line");
+if (Buffer.byteLength(back, "utf8") > 280) {
+  throw new Error(`entry.txt is ${Buffer.byteLength(back, "utf8")} bytes, over 280`);
+}
+const required: string[] = [
+  "Mount Bromo", // the concrete place the reader can stand in
+  "nasi goreng", // the taste, from a roadside warung
+  "warung",
+  "Indonesia", // plainly promoting Indonesia
+  "one flight away", // the book-a-ticket pull
+];
+for (const part of required) {
+  if (!back.includes(part)) throw new Error(`entry.txt is missing required part: ${part}`);
+}
 console.log(`wrote ${outPath}: ${back.length} characters, ${Buffer.byteLength(back, "utf8")} bytes`);
